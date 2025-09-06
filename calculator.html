@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Научный калькулятор</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(100, 150, 200, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(200, 100, 150, 0.08) 0%, transparent 50%),
+                linear-gradient(135deg, #f0f2f5 0%, #e1e5e9 50%, #d1d5d9 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Добавляем текстуру стола */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.02) 2px,
+                    rgba(0, 0, 0, 0.02) 4px
+                ),
+                repeating-linear-gradient(
+                    -45deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.01) 2px,
+                    rgba(0, 0, 0, 0.01) 4px
+                );
+            pointer-events: none;
+        }
+
+        /* Добавляем тень от калькулятора */
+        body::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 520px;
+            height: 400px;
+            background: radial-gradient(ellipse, rgba(0, 0, 0, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .calculator {
+            background: 
+                linear-gradient(145deg, #3a3a3a 0%, #2a2a2a 50%, #1a1a1a 100%),
+                radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.08) 0%, transparent 50%),
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.1) 2px,
+                    rgba(0, 0, 0, 0.1) 4px
+                );
+            border: 4px solid #1a1a1a;
+            border-radius: 15px;
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.5),
+                0 8px 20px rgba(0, 0, 0, 0.3),
+                inset 0 3px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -3px 0 rgba(0, 0, 0, 0.4),
+                inset 3px 0 0 rgba(255, 255, 255, 0.1),
+                inset -3px 0 0 rgba(0, 0, 0, 0.2);
+            padding: 25px;
+            max-width: 520px;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+            transform: perspective(1000px) rotateX(5deg) rotateY(-2deg);
+            transition: transform 0.3s ease;
+        }
+
+        .calculator:hover {
+            transform: perspective(1000px) rotateX(2deg) rotateY(-1deg) translateY(-5px);
+        }
+
+        .brand {
+            text-align: center;
+            color: #00ff00;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 
+                0 0 8px rgba(0, 255, 0, 0.6),
+                0 0 16px rgba(0, 255, 0, 0.3);
+            letter-spacing: 2px;
+        }
+
+        .model {
+            text-align: center;
+            color: #cccccc;
+            font-size: 0.8rem;
+            margin-bottom: 20px;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        /* Добавляем индикаторы */
+        .indicators {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.7rem;
+            color: #888888;
+        }
+
+        .indicator {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .display {
+            background: 
+                linear-gradient(145deg, #000000 0%, #111111 50%, #000000 100%),
+                radial-gradient(circle at 50% 50%, rgba(0, 255, 0, 0.05) 0%, transparent 70%),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 1px,
+                    rgba(0, 255, 0, 0.02) 1px,
+                    rgba(0, 255, 0, 0.02) 2px
+                );
+            color: #00ff00;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.8rem;
+            font-weight: 400;
+            padding: 20px;
+            text-align: right;
+            border: 4px inset #333333;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            text-shadow: 
+                0 0 6px rgba(0, 255, 0, 0.5),
+                0 0 12px rgba(0, 255, 0, 0.3),
+                0 0 18px rgba(0, 255, 0, 0.1);
+            box-shadow: 
+                inset 0 3px 6px rgba(0, 0, 0, 0.9),
+                inset 0 -2px 4px rgba(0, 255, 0, 0.15),
+                0 2px 0 rgba(255, 255, 255, 0.1),
+                0 0 0 1px rgba(0, 255, 0, 0.1);
+            position: relative;
+        }
+
+        .display::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 0, 0.3), transparent);
+        }
+
+        .operation-display {
+            font-size: 0.9rem;
+            color: #888888;
+            margin-bottom: 5px;
+            min-height: 15px;
+        }
+
+        .current-display {
+            font-size: 1.8rem;
+            color: #00ff00;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .btn {
+            background: 
+                linear-gradient(145deg, #5a5a5a 0%, #4a4a4a 50%, #3a3a3a 100%),
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            border: 3px outset #666666;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 14px 10px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            color: #ffffff;
+            text-align: center;
+            user-select: none;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            box-shadow: 
+                0 4px 8px rgba(0, 0, 0, 0.4),
+                0 2px 4px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.25),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+            position: relative;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        .btn:active {
+            border: 3px inset #666666;
+            background: 
+                linear-gradient(145deg, #3a3a3a 0%, #2a2a2a 50%, #1a1a1a 100%);
+            transform: translateY(2px);
+            box-shadow: 
+                0 1px 2px rgba(0, 0, 0, 0.5),
+                inset 0 2px 4px rgba(0, 0, 0, 0.3),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .btn:hover {
+            background: 
+                linear-gradient(145deg, #6a6a6a 0%, #5a5a5a 50%, #4a4a4a 100%),
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2) 0%, transparent 50%);
+            box-shadow: 
+                0 5px 10px rgba(0, 0, 0, 0.5),
+                0 3px 6px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .btn.number {
+            background: 
+                linear-gradient(145deg, #6a6a6a 0%, #5a5a5a 50%, #4a4a4a 100%),
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.15) 0%, transparent 50%);
+            color: #ffffff;
+        }
+
+        .btn.operator {
+            background: 
+                linear-gradient(145deg, #ff6600 0%, #cc5500 50%, #994400 100%),
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2) 0%, transparent 50%);
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .btn.function {
+            background: 
+                linear-gradient(145deg, #ff6600 0%, #cc5500 50%, #994400 100%),
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2) 0%, transparent 50%);
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .btn.memory {
+            background: 
+                linear-gradient(145deg, #777777 0%, #666666 50%, #555555 100%),
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.15) 0%, transparent 50%);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .btn.equals {
+            background: 
+                linear-gradient(145deg, #ff6600 0%, #cc5500 50%, #994400 100%),
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3) 0%, transparent 50%);
+            color: #000000;
+            font-weight: 700;
+            grid-column: span 2;
+        }
+
+        .btn.clear {
+            background: 
+                linear-gradient(145deg, #ff6600 0%, #cc5500 50%, #994400 100%),
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2) 0%, transparent 50%);
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .btn.constant {
+            background: 
+                linear-gradient(145deg, #ff6600 0%, #cc5500 50%, #994400 100%),
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2) 0%, transparent 50%);
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .btn.trig {
+            background: 
+                linear-gradient(145deg, #ff6600 0%, #cc5500 50%, #994400 100%),
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3) 0%, transparent 50%);
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .btn.log {
+            background: 
+                linear-gradient(145deg, #ff6600 0%, #cc5500 50%, #994400 100%),
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2) 0%, transparent 50%);
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .btn.power {
+            background: 
+                linear-gradient(145deg, #ff6600 0%, #cc5500 50%, #994400 100%),
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2) 0%, transparent 50%);
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .btn.special {
+            background: 
+                linear-gradient(145deg, #ff6600 0%, #cc5500 50%, #994400 100%),
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2) 0%, transparent 50%);
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .btn.zero {
+            grid-column: span 2;
+        }
+
+        .btn.decimal {
+            background: 
+                linear-gradient(145deg, #777777 0%, #666666 50%, #555555 100%),
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.15) 0%, transparent 50%);
+            color: #ffffff;
+        }
+
+        .btn.backspace {
+            background: 
+                linear-gradient(145deg, #ff6600 0%, #cc5500 50%, #994400 100%),
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2) 0%, transparent 50%);
+            color: #000000;
+        }
+
+        /* Стили для разных размеров экрана */
+        @media (max-width: 768px) {
+            .buttons {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+            }
+            
+            .btn {
+                font-size: 0.8rem;
+                padding: 10px 6px;
+                min-height: 40px;
+            }
+            
+            .display {
+                font-size: 1.5rem;
+                min-height: 50px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .calculator {
+                padding: 15px;
+            }
+            
+            .btn {
+                font-size: 0.7rem;
+                padding: 8px 4px;
+                min-height: 35px;
+            }
+            
+            .display {
+                font-size: 1.3rem;
+                min-height: 45px;
+            }
+        }
+
+        /* Эффект печати */
+        .display.typing {
+            animation: typing 0.1s ease-in-out;
+        }
+
+        @keyframes typing {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        /* Эффект ошибки */
+        .display.error {
+            animation: errorShake 0.5s ease-in-out;
+            background: #cc0000;
+            color: #ffffff;
+        }
+
+        @keyframes errorShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="brand">CASIO</div>
+        <div class="model">fx-991EX CLASSWIZ</div>
+        <div class="indicators">
+            <div class="indicator">DEG</div>
+            <div class="indicator">M</div>
+            <div class="indicator">FIX</div>
+            <div class="indicator">SCI</div>
+        </div>
+        <div class="display" id="display">
+            <div class="operation-display" id="operationDisplay"></div>
+            <div class="current-display" id="currentDisplay">0</div>
+        </div>
+        <div class="buttons">
+            <!-- Первый ряд - функции памяти и специальные -->
+            <button class="btn memory" onclick="memoryClear()">MC</button>
+            <button class="btn memory" onclick="memoryRecall()">MR</button>
+            <button class="btn memory" onclick="memoryMinus()">M-</button>
+            <button class="btn memory" onclick="memoryPlus()">M+</button>
+            <button class="btn clear" onclick="clearDisplay()">AC</button>
+            
+            <!-- Второй ряд - тригонометрические функции -->
+            <button class="btn trig" onclick="trigFunction('sin')">sin</button>
+            <button class="btn trig" onclick="trigFunction('cos')">cos</button>
+            <button class="btn trig" onclick="trigFunction('tan')">tan</button>
+            <button class="btn function" onclick="squareRoot()">√</button>
+            <button class="btn function" onclick="powerFunction(2)">x²</button>
+            
+            <!-- Третий ряд - логарифмические функции -->
+            <button class="btn log" onclick="logFunction('log')">log</button>
+            <button class="btn log" onclick="logFunction('ln')">ln</button>
+            <button class="btn power" onclick="powerFunction(10)">10ˣ</button>
+            <button class="btn power" onclick="powerFunction('e')">eˣ</button>
+            <button class="btn function" onclick="factorial()">x!</button>
+            
+            <!-- Четвертый ряд - константы и специальные функции -->
+            <button class="btn constant" onclick="insertConstant('π')">π</button>
+            <button class="btn constant" onclick="insertConstant('e')">e</button>
+            <button class="btn special" onclick="percentage()">%</button>
+            <button class="btn special" onclick="toggleSign()">±</button>
+            <button class="btn backspace" onclick="deleteLast()">⌫</button>
+            
+            <!-- Пятый ряд - основные операции -->
+            <button class="btn operator" onclick="setOperator('/')">÷</button>
+            <button class="btn number" onclick="appendToDisplay('7')">7</button>
+            <button class="btn number" onclick="appendToDisplay('8')">8</button>
+            <button class="btn number" onclick="appendToDisplay('9')">9</button>
+            <button class="btn operator" onclick="setOperator('*')">×</button>
+            
+            <!-- Шестой ряд -->
+            <button class="btn operator" onclick="setOperator('-')">-</button>
+            <button class="btn number" onclick="appendToDisplay('4')">4</button>
+            <button class="btn number" onclick="appendToDisplay('5')">5</button>
+            <button class="btn number" onclick="appendToDisplay('6')">6</button>
+            <button class="btn operator" onclick="setOperator('+')">+</button>
+            
+            <!-- Седьмой ряд -->
+            <button class="btn function" onclick="powerFunction('y')">xʸ</button>
+            <button class="btn number" onclick="appendToDisplay('1')">1</button>
+            <button class="btn number" onclick="appendToDisplay('2')">2</button>
+            <button class="btn number" onclick="appendToDisplay('3')">3</button>
+            <button class="btn equals" onclick="calculate()">=</button>
+            
+            <!-- Восьмой ряд -->
+            <button class="btn function" onclick="powerFunction(0.5)">x^(1/2)</button>
+            <button class="btn number zero" onclick="appendToDisplay('0')">0</button>
+            <button class="btn decimal" onclick="appendToDisplay('.')">.</button>
+            <button class="btn function" onclick="powerFunction(3)">x³</button>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let operationDisplay = document.getElementById('operationDisplay');
+        let currentDisplay = document.getElementById('currentDisplay');
+        let currentInput = '0';
+        let operator = null;
+        let previousInput = null;
+        let shouldResetDisplay = false;
+        let lastResult = null;
+        let memory = 0;
+        let angleMode = 'deg'; // 'deg' or 'rad'
+
+        function updateDisplay() {
+            display.classList.add('typing');
+            setTimeout(() => display.classList.remove('typing'), 100);
+            
+            let displayValue = currentInput;
+            if (displayValue.length > 15) {
+                displayValue = parseFloat(displayValue).toExponential(8);
+            }
+            currentDisplay.textContent = displayValue;
+            updateOperationDisplay();
+        }
+
+        function updateOperationDisplay() {
+            if (previousInput !== null && operator !== null) {
+                const operatorSymbol = operator === '*' ? '×' : operator === '/' ? '÷' : operator;
+                operationDisplay.textContent = `${previousInput} ${operatorSymbol}`;
+            } else {
+                operationDisplay.textContent = '';
+            }
+        }
+
+        function showError(message) {
+            display.classList.add('error');
+            operationDisplay.textContent = '';
+            currentDisplay.textContent = message;
+            setTimeout(() => {
+                display.classList.remove('error');
+                clearDisplay();
+            }, 2000);
+        }
+
+        function appendToDisplay(value) {
+            if (shouldResetDisplay) {
+                currentInput = '0';
+                shouldResetDisplay = false;
+            }
+
+            if (currentInput.length >= 15) {
+                return;
+            }
+
+            if (value === '.' && currentInput.includes('.')) {
+                return;
+            }
+
+            if (currentInput === '0' && value !== '.') {
+                currentInput = value;
+            } else {
+                currentInput += value;
+            }
+
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            operator = null;
+            previousInput = null;
+            shouldResetDisplay = false;
+            lastResult = null;
+            operationDisplay.textContent = '';
+            currentDisplay.textContent = '0';
+        }
+
+        function clearEntry() {
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateDisplay();
+        }
+
+        function setOperator(op) {
+            if (operator !== null && previousInput !== null && !shouldResetDisplay) {
+                calculate();
+            }
+            
+            operator = op;
+            previousInput = currentInput;
+            shouldResetDisplay = true;
+            updateOperationDisplay();
+        }
+
+        function calculate() {
+            if (operator === null || previousInput === null) {
+                return;
+            }
+
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+            let result;
+
+            try {
+                switch (operator) {
+                    case '+':
+                        result = prev + current;
+                        break;
+                    case '-':
+                        result = prev - current;
+                        break;
+                    case '*':
+                        result = prev * current;
+                        break;
+                    case '/':
+                        if (current === 0) {
+                            showError('Ошибка: Деление на ноль!');
+                            return;
+                        }
+                        result = prev / current;
+                        break;
+                    default:
+                        return;
+                }
+
+                if (!isFinite(result)) {
+                    showError('Переполнение!');
+                    return;
+                }
+
+                result = Math.round(result * 10000000000) / 10000000000;
+                
+                currentInput = result.toString();
+                lastResult = result;
+                operator = null;
+                previousInput = null;
+                shouldResetDisplay = true;
+                operationDisplay.textContent = '';
+                updateDisplay();
+            } catch (error) {
+                showError('Ошибка вычисления!');
+            }
+        }
+
+        // Функции памяти
+        function memoryClear() {
+            memory = 0;
+        }
+
+        function memoryRecall() {
+            currentInput = memory.toString();
+            updateDisplay();
+        }
+
+        function memoryPlus() {
+            memory += parseFloat(currentInput) || 0;
+        }
+
+        function memoryMinus() {
+            memory -= parseFloat(currentInput) || 0;
+        }
+
+        // Тригонометрические функции
+        function trigFunction(func) {
+            const num = parseFloat(currentInput);
+            let result;
+            
+            switch (func) {
+                case 'sin':
+                    result = Math.sin(angleMode === 'deg' ? num * Math.PI / 180 : num);
+                    break;
+                case 'cos':
+                    result = Math.cos(angleMode === 'deg' ? num * Math.PI / 180 : num);
+                    break;
+                case 'tan':
+                    result = Math.tan(angleMode === 'deg' ? num * Math.PI / 180 : num);
+                    break;
+            }
+            
+            currentInput = result.toString();
+            updateDisplay();
+        }
+
+        // Логарифмические функции
+        function logFunction(func) {
+            const num = parseFloat(currentInput);
+            let result;
+            
+            if (num <= 0) {
+                showError('Ошибка: Логарифм от неположительного числа!');
+                return;
+            }
+            
+            switch (func) {
+                case 'log':
+                    result = Math.log10(num);
+                    break;
+                case 'ln':
+                    result = Math.log(num);
+                    break;
+            }
+            
+            currentInput = result.toString();
+            updateDisplay();
+        }
+
+        // Степенные функции
+        function powerFunction(type) {
+            const num = parseFloat(currentInput);
+            let result;
+            
+            switch (type) {
+                case 2:
+                    result = num * num;
+                    break;
+                case 3:
+                    result = num * num * num;
+                    break;
+                case 0.5:
+                    if (num < 0) {
+                        showError('Ошибка: Корень из отрицательного числа!');
+                        return;
+                    }
+                    result = Math.sqrt(num);
+                    break;
+                case 10:
+                    result = Math.pow(10, num);
+                    break;
+                case 'e':
+                    result = Math.exp(num);
+                    break;
+                case 'y':
+                    // Для x^y нужны два числа
+                    if (previousInput !== null) {
+                        const prev = parseFloat(previousInput);
+                        result = Math.pow(prev, num);
+                        operator = null;
+                        previousInput = null;
+                    } else {
+                        return;
+                    }
+                    break;
+            }
+            
+            currentInput = result.toString();
+            updateDisplay();
+        }
+
+        // Квадратный корень
+        function squareRoot() {
+            const num = parseFloat(currentInput);
+            if (num < 0) {
+                showError('Ошибка: Корень из отрицательного числа!');
+                return;
+            }
+            currentInput = Math.sqrt(num).toString();
+            updateDisplay();
+        }
+
+        // Факториал
+        function factorial() {
+            const num = parseInt(currentInput);
+            if (num < 0 || num > 170) {
+                showError('Ошибка: Недопустимое значение!');
+                return;
+            }
+            
+            let result = 1;
+            for (let i = 2; i <= num; i++) {
+                result *= i;
+            }
+            
+            currentInput = result.toString();
+            updateDisplay();
+        }
+
+        // Проценты
+        function percentage() {
+            if (previousInput !== null && operator !== null) {
+                const prev = parseFloat(previousInput);
+                const current = parseFloat(currentInput);
+                let result;
+                
+                switch (operator) {
+                    case '+':
+                        result = prev + (prev * current / 100);
+                        break;
+                    case '-':
+                        result = prev - (prev * current / 100);
+                        break;
+                    case '*':
+                        result = (prev * current) / 100;
+                        break;
+                    case '/':
+                        result = prev / (current / 100);
+                        break;
+                    default:
+                        result = current / 100;
+                }
+                
+                currentInput = result.toString();
+                operator = null;
+                previousInput = null;
+                shouldResetDisplay = true;
+                updateDisplay();
+            } else {
+                currentInput = (parseFloat(currentInput) / 100).toString();
+                updateDisplay();
+            }
+        }
+
+        // Смена знака
+        function toggleSign() {
+            if (currentInput !== '0') {
+                if (currentInput.startsWith('-')) {
+                    currentInput = currentInput.substring(1);
+                } else {
+                    currentInput = '-' + currentInput;
+                }
+                updateDisplay();
+            }
+        }
+
+        // Вставка констант
+        function insertConstant(constant) {
+            let value;
+            switch (constant) {
+                case 'π':
+                    value = Math.PI.toString();
+                    break;
+                case 'e':
+                    value = Math.E.toString();
+                    break;
+            }
+            currentInput = value;
+            updateDisplay();
+        }
+
+        // Обработка клавиатуры
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            
+            if (key >= '0' && key <= '9' || key === '.') {
+                appendToDisplay(key);
+            } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                setOperator(key);
+            } else if (key === 'Enter' || key === '=') {
+                event.preventDefault();
+                calculate();
+            } else if (key === 'Escape' || key === 'c' || key === 'C') {
+                clearDisplay();
+            } else if (key === 'Backspace') {
+                deleteLast();
+            }
+        });
+
+        // Инициализация
+        updateDisplay();
+    </script>
+</body>
+</html>
